@@ -450,4 +450,27 @@ $('file-input').addEventListener('change', async (e) => {
   audit(`File loaded: ${file.name}`);
 });
 
+function applyLang(lang) {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = lang === 'zh' ? el.dataset.zh : el.dataset.en;
+  });
+  try { localStorage.setItem('signwise-lang', lang); } catch { /* optional */ }
+  audit(`Language set to ${lang}`);
+}
+
+$('btn-lang-en').addEventListener('click', () => applyLang('en'));
+$('btn-lang-zh').addEventListener('click', () => applyLang('zh'));
+
+// Default language: saved choice first, then browser language, then timezone.
+(function initLang() {
+  let saved = null;
+  try { saved = localStorage.getItem('signwise-lang'); } catch { saved = null; }
+  if (saved) { applyLang(saved); return; }
+  const nav = (navigator.language || '').toLowerCase();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const zhByTz = /Shanghai|Chongqing|Hong_Kong|Taipei|Macau|Urumqi/.test(tz);
+  applyLang(nav.startsWith('zh') || zhByTz ? 'zh' : 'en');
+})();
+
 audit('Session started');

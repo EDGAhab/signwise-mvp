@@ -11,8 +11,10 @@
   <div class="logo">Signwise</div>
   <div class="tag">AI-reviewed e-signatures · free MVP</div>
   <div class="spacer"></div>
-  <button id="btn-demo" class="ghost">Load demo contract</button>
-  <button id="btn-reset" class="ghost">Reset</button>
+  <button id="btn-lang-en" class="ghost">EN</button>
+  <button id="btn-lang-zh" class="ghost">中文</button>
+  <button id="btn-demo" class="ghost" data-en="Load demo contract" data-zh="加载演示合同">Load demo contract</button>
+  <button id="btn-reset" class="ghost" data-en="Reset" data-zh="重置">Reset</button>
 </header>
 
 <main>
@@ -26,26 +28,26 @@
     </div>
     <textarea id="doc-text" placeholder="Paste your contract text here, or load the demo contract."></textarea>
     <div class="signers">
-      <h3>Signers</h3>
+      <h3 data-en="Signers" data-zh="签署人">Signers</h3>
       <div id="signer-list"></div>
       <div class="add-signer">
         <input id="signer-name" placeholder="Signer name">
         <input id="signer-email" placeholder="Signer email">
         <input id="signer-phone" placeholder="Phone for SMS (optional)">
-        <button id="btn-add-signer">Add signer</button>
+        <button id="btn-add-signer" data-en="Add signer" data-zh="添加签署人">Add signer</button>
       </div>
       <div class="template-row">
-        <button id="btn-save-template" class="ghost">Save as template</button>
-        <button id="btn-load-template" class="ghost">Load template</button>
-        <button id="btn-detect-fields" class="ghost">Detect fields</button>
+        <button id="btn-save-template" class="ghost" data-en="Save as template" data-zh="保存为模板">Save as template</button>
+        <button id="btn-load-template" class="ghost" data-en="Load template" data-zh="加载模板">Load template</button>
+        <button id="btn-detect-fields" class="ghost" data-en="Detect fields" data-zh="识别字段">Detect fields</button>
       </div>
       <div id="fields-box" class="ai-box"></div>
-      <button id="btn-send" class="primary">Send for signature</button>
+      <button id="btn-send" class="primary" data-en="Send for signature" data-zh="发送签署">Send for signature</button>
       <div class="reminder-row">
         <label>Auto-remind pending signers every
           <select id="reminder-days"><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select>
         </label>
-        <button id="btn-remind-now" class="ghost">Remind pending now</button>
+        <button id="btn-remind-now" class="ghost" data-en="Remind pending now" data-zh="立即提醒待签人">Remind pending now</button>
       </div>
       <p class="hint">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
     </div>
@@ -57,11 +59,11 @@
       </label>
       <input id="signature-input" placeholder="Type your full legal name to adopt your signature">
       <div id="signature-preview"></div>
-      <button id="btn-sign" class="primary">Adopt and sign</button>
+      <button id="btn-sign" class="primary" data-en="Adopt and sign" data-zh="采纳签名并签署">Adopt and sign</button>
       <div class="change-box">
         <h4>Disagree with a clause?</h4>
         <textarea id="change-text" placeholder="Describe the change you want, or paste the revised clause"></textarea>
-        <button id="btn-propose-change">Propose change and notify others</button>
+        <button id="btn-propose-change" data-en="Propose change and notify others" data-zh="提出修改并通知对方">Propose change and notify others</button>
         <p class="hint">Proposing a change creates a new version, voids prior signatures, and notifies every other signer by email and SMS unless they opted out.</p>
       </div>
     </div>
@@ -71,20 +73,20 @@
     </div>
     <div id="certificate" class="certificate hidden"></div>
     <div class="library">
-      <h3>Contract library</h3>
+      <h3 data-en="Contract library" data-zh="合同库">Contract library</h3>
       <input id="library-search" placeholder="Search completed contracts">
       <div id="library-list"></div>
     </div>
   </section>
 
   <aside class="ai-panel">
-    <h3>AI review</h3>
-    <button id="btn-analyze" class="primary">Summarize and check risks</button>
+    <h3 data-en="AI review" data-zh="AI 审阅">AI review</h3>
+    <button id="btn-analyze" class="primary" data-en="Summarize and check risks" data-zh="总结并检查风险">Summarize and check risks</button>
     <div id="ai-summary" class="ai-box"></div>
     <div id="ai-risks" class="ai-box"></div>
     <div id="ai-edits" class="ai-box"></div>
     <p class="disclaimer">AI output is risk flagging, not legal advice. Have a lawyer review important contracts.</p>
-    <h3>Audit trail</h3>
+    <h3 data-en="Audit trail" data-zh="审计记录">Audit trail</h3>
     <ol id="audit-log"></ol>
   </aside>
 </main>
