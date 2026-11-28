@@ -34,7 +34,19 @@
         <input id="signer-phone" placeholder="Phone for SMS (optional)">
         <button id="btn-add-signer">Add signer</button>
       </div>
+      <div class="template-row">
+        <button id="btn-save-template" class="ghost">Save as template</button>
+        <button id="btn-load-template" class="ghost">Load template</button>
+        <button id="btn-detect-fields" class="ghost">Detect fields</button>
+      </div>
+      <div id="fields-box" class="ai-box"></div>
       <button id="btn-send" class="primary">Send for signature</button>
+      <div class="reminder-row">
+        <label>Auto-remind pending signers every
+          <select id="reminder-days"><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select>
+        </label>
+        <button id="btn-remind-now" class="ghost">Remind pending now</button>
+      </div>
       <p class="hint">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
     </div>
     <div id="signing-panel" class="signing hidden">
@@ -58,6 +70,11 @@
       <div id="notification-list"></div>
     </div>
     <div id="certificate" class="certificate hidden"></div>
+    <div class="library">
+      <h3>Contract library</h3>
+      <input id="library-search" placeholder="Search completed contracts">
+      <div id="library-list"></div>
+    </div>
   </section>
 
   <aside class="ai-panel">

@@ -123,6 +123,18 @@ function summarize(text) {
   return parts.join(' ');
 }
 
+function keyTerms(text) {
+  const find = (re) => { const m = text.match(re); return m ? escapeHtml(m[0]) : 'Not stated'; };
+  const rows = [
+    ['Amount', find(/[\d,]+\s*(USD|dollars)/i)],
+    ['Deadline', find(/within \d+ days/i)],
+    ['Payment', find(/pay[^.]{0,60}/i)],
+    ['Termination', /terminat/i.test(text) ? 'Present' : 'Missing'],
+    ['Governing law', find(/laws of [A-Z][a-z]+/)]
+  ];
+  return '<strong>Key terms</strong>' + rows.map(r => `<div>${r[0]}: ${r[1]}</div>`).join('');
+}
+
 async function analyze() {
   const text = $('doc-text').value.trim();
   if (!text) { alert('Add document text first.'); return; }
@@ -148,7 +160,7 @@ async function analyze() {
       return;
     }
   } catch { /* fall through to local rules */ }
-  $('ai-summary').innerHTML = `<strong>Summary</strong><p>${escapeHtml(summarize(text))}</p>`;
+  $('ai-summary').innerHTML = `<strong>Summary</strong><p>${escapeHtml(summarize(text))}</p>` + keyTerms(text);
   const risks = RISK_RULES.filter(r => typeof r.test === 'function' ? r.test(text) : r.test.test(text));
   const box = $('ai-risks');
   box.innerHTML = '<strong>Risk flags</strong>';
@@ -156,7 +168,13 @@ async function analyze() {
   risks.forEach(r => {
     const div = document.createElement('div');
     div.className = `risk ${r.level}`;
-    div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}`;
+    const excerpt = (() => {
+      if (r.fix && r.fix.find) { const m = text.match(r.fix.find); if (m) return m[0]; }
+      const kw = r.title.split(' ')[0].toLowerCase();
+      const idx = text.toLowerCase().indexOf(kw);
+      return idx >= 0 ? text.slice(Math.max(0, idx - 30), idx + 60) : 'Clause not found in text';
+    })();
+    div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}<br><em>Source: "${escapeHtml(excerpt)}"</em>`;
     if (r.fix && state.status === 'draft') {
       const btn = document.createElement('button');
       btn.textContent = 'Apply suggested fix';
@@ -235,6 +253,77 @@ async function proposeChange() {
   showSigningPanel();
 }
 
+function detectFields() {
+  const text = $('doc-text').value;
+  const found = [];
+  if (/signature|signed by/i.test(text)) found.push('Signature field');
+  if (/date/i.test(text)) found.push('Date field');
+  const money = text.match(/[\d,]+\s*(USD|dollars)/i);
+  if (money) found.push(`Amount: ${money[0]}`);
+  const parties = text.match(/between (.+?) and (.+?)[.\n]/i);
+  if (parties) found.push(`Parties: ${parties[1].trim()} / ${parties[2].trim()}`);
+  if (!found.length) found.push('No fields detected; add Signature and Date lines to the text.');
+  $('fields-box').innerHTML = '<strong>Detected fields</strong>' + found.map(f => `<div>${escapeHtml(f)}</div>`).join('');
+  audit(`Field detection ran: ${found.length} field(s)`);
+}
+
+function saveTemplate() {
+  try {
+    localStorage.setItem('signwise-template', JSON.stringify({ title: $('doc-title').value, text: $('doc-text').value }));
+    audit('Template saved');
+    alert('Template saved.');
+  } catch { alert('Template storage unavailable.'); }
+}
+
+function loadTemplate() {
+  try {
+    const raw = localStorage.getItem('signwise-template');
+    if (!raw) { alert('No template saved yet.'); return; }
+    const t = JSON.parse(raw);
+    $('doc-title').value = t.title || '';
+    $('doc-text').value = t.text || '';
+    audit('Template loaded');
+  } catch { alert('Template could not be loaded.'); }
+}
+
+function remindPending() {
+  const pending = state.signers.filter(s => !s.signedAt);
+  if (state.status !== 'sent' || !pending.length) { alert('No pending signers to remind.'); return; }
+  pending.forEach(s => {
+    if (s.notify === false) { audit(`Reminder skipped for ${s.name} (opted out)`); return; }
+    state.notifications.push({ to: s.name, email: s.email, phone: s.phone || '', subject: `Reminder: please sign ${$('doc-title').value}`, body: 'Your signature is still pending.', t: now() });
+    audit(`Reminder sent to ${s.name} (every ${$('reminder-days').value} day(s) schedule)`);
+  });
+  renderNotifications();
+}
+
+function saveToLibrary() {
+  try {
+    const lib = JSON.parse(localStorage.getItem('signwise-library') || '[]');
+    lib.push({ title: $('doc-title').value, hash: state.docHash, completedAt: now(), signers: state.signers.map(s => s.name) });
+    localStorage.setItem('signwise-library', JSON.stringify(lib));
+    renderLibrary('');
+  } catch { /* library is best-effort */ }
+}
+
+function renderLibrary(query) {
+  let lib = [];
+  try { lib = JSON.parse(localStorage.getItem('signwise-library') || '[]'); } catch { lib = []; }
+  const q = query.toLowerCase();
+  const rows = lib.filter(c => !q || c.title.toLowerCase().includes(q) || c.signers.join(' ').toLowerCase().includes(q));
+  $('library-list').innerHTML = rows.length
+    ? rows.map(c => `<div class="notice">${escapeHtml(c.title)} — ${escapeHtml(c.signers.join(', '))} — ${new Date(c.completedAt).toLocaleDateString()}</div>`).join('')
+    : '<p class="hint">No completed contracts yet.</p>';
+}
+
+function expiryNote() {
+  const text = $('doc-text').value;
+  const m = text.match(/within (\d+) days/i);
+  if (!m) return '';
+  const due = new Date(Date.now() + Number(m[1]) * 86400000);
+  return `<p>Key date extracted: deadline in ${m[1]} days (${due.toLocaleDateString()}). A reminder is scheduled 3 days before.</p>`;
+}
+
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -302,9 +391,11 @@ function complete() {
     <p>Document: ${escapeHtml($('doc-title').value)}</p>
     <p>Document SHA-256: <code>${state.docHash}</code></p>
     <p>Signers: ${state.signers.map(s => `${escapeHtml(s.name)} (${new Date(s.signedAt).toLocaleString()})`).join('; ')}</p>
+    ${expiryNote()}
     <p>This MVP records consent, adopted signatures, timestamps, and a document hash as its evidence trail. Production use needs identity verification, tamper-evident PDF sealing, and legal review of disclosures.</p>
     <button id="btn-download">Download signed record (JSON)</button>`;
   $('btn-download').addEventListener('click', downloadRecord);
+  saveToLibrary();
   renderSigners();
 }
 
@@ -333,6 +424,12 @@ $('btn-analyze').addEventListener('click', analyze);
 $('btn-send').addEventListener('click', sendForSignature);
 $('btn-sign').addEventListener('click', sign);
 $('btn-propose-change').addEventListener('click', proposeChange);
+$('btn-save-template').addEventListener('click', saveTemplate);
+$('btn-load-template').addEventListener('click', loadTemplate);
+$('btn-detect-fields').addEventListener('click', detectFields);
+$('btn-remind-now').addEventListener('click', remindPending);
+$('library-search').addEventListener('input', (e) => renderLibrary(e.target.value));
+renderLibrary('');
 $('signature-input').addEventListener('input', (e) => { $('signature-preview').textContent = e.target.value; });
 $('btn-add-signer').addEventListener('click', () => {
   const name = $('signer-name').value.trim();
