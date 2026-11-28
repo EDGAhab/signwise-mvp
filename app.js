@@ -34,6 +34,8 @@ const $ = (id) => document.getElementById(id);
 
 function now() { return new Date().toISOString(); }
 
+function notify(msg) { $('send-status').textContent = msg; audit('Notice: ' + msg); }
+
 function audit(event) {
   state.audit.push({ t: now(), event });
   const li = document.createElement('li');
@@ -137,7 +139,7 @@ function keyTerms(text) {
 
 async function analyze() {
   const text = $('doc-text').value.trim();
-  if (!text) { alert('Add document text first.'); return; }
+  if (!text) { notify('Add document text first.'); return; }
   // Try the AI backend first; fall back to local rules when unavailable.
   try {
     const res = await fetch('/api/analyze', {
@@ -236,7 +238,7 @@ function renderNotifications() {
 async function proposeChange() {
   const signer = state.signers[state.currentSigner];
   const change = $('change-text').value.trim();
-  if (!signer || !change) { alert('Describe the change you want first.'); return; }
+  if (!signer || !change) { notify('Describe the change you want first.'); return; }
   const ta = $('doc-text');
   ta.value = ta.value.trimEnd() + `\n\nAMENDMENT (version ${state.version + 1}, proposed by ${signer.name}): ${change}`;
   state.version += 1;
@@ -271,24 +273,24 @@ function saveTemplate() {
   try {
     localStorage.setItem('signwise-template', JSON.stringify({ title: $('doc-title').value, text: $('doc-text').value }));
     audit('Template saved');
-    alert('Template saved.');
-  } catch { alert('Template storage unavailable.'); }
+    notify('Template saved.');
+  } catch { notify('Template storage unavailable.'); }
 }
 
 function loadTemplate() {
   try {
     const raw = localStorage.getItem('signwise-template');
-    if (!raw) { alert('No template saved yet.'); return; }
+    if (!raw) { notify('No template saved yet.'); return; }
     const t = JSON.parse(raw);
     $('doc-title').value = t.title || '';
     $('doc-text').value = t.text || '';
     audit('Template loaded');
-  } catch { alert('Template could not be loaded.'); }
+  } catch { notify('Template could not be loaded.'); }
 }
 
 function remindPending() {
   const pending = state.signers.filter(s => !s.signedAt);
-  if (state.status !== 'sent' || !pending.length) { alert('No pending signers to remind.'); return; }
+  if (state.status !== 'sent' || !pending.length) { notify('No pending signers to remind.'); return; }
   pending.forEach(s => {
     if (s.notify === false) { audit(`Reminder skipped for ${s.name} (opted out)`); return; }
     state.notifications.push({ to: s.name, email: s.email, phone: s.phone || '', subject: `Reminder: please sign ${$('doc-title').value}`, body: 'Your signature is still pending.', t: now() });
@@ -332,8 +334,8 @@ function escapeHtml(s) {
 
 async function sendForSignature() {
   const text = $('doc-text').value.trim();
-  if (!text) { alert('Add document text first.'); return; }
-  if (!state.signers.length) { alert('Add at least one signer.'); return; }
+  if (!text) { notify('Add document text first.'); return; }
+  if (!state.signers.length) { notify('Add at least one signer.'); return; }
   state.docHash = await sha256(text);
   state.status = 'sent';
   state.currentSigner = 0;
@@ -359,15 +361,15 @@ function showSigningPanel() {
 
 async function sign() {
   const signer = state.signers[state.currentSigner];
-  if (!$('consent').checked) { alert('Please consent to sign electronically.'); return; }
+  if (!$('consent').checked) { notify('Please consent to sign electronically.'); return; }
   const typed = $('signature-input').value.trim();
   if (typed.toLowerCase() !== signer.name.toLowerCase()) {
-    alert(`Type your full legal name exactly as listed: ${signer.name}`);
+    notify(`Type your full legal name exactly as listed: ${signer.name}`);
     return;
   }
   const currentHash = await sha256($('doc-text').value.trim());
   if (currentHash !== state.docHash) {
-    alert('The document changed after sending. Signing is blocked.');
+    notify('The document changed after sending. Signing is blocked.');
     audit('Signing blocked: document hash mismatch');
     return;
   }
@@ -435,7 +437,7 @@ $('btn-add-signer').addEventListener('click', () => {
   const name = $('signer-name').value.trim();
   const email = $('signer-email').value.trim();
   const phone = $('signer-phone').value.trim();
-  if (!name || !email.includes('@')) { alert('Enter a signer name and a valid email.'); return; }
+  if (!name || !email.includes('@')) { notify('Enter a signer name and a valid email.'); return; }
   state.signers.push({ name, email, phone, notify: true, signedAt: null });
   $('signer-name').value = '';
   $('signer-email').value = '';
