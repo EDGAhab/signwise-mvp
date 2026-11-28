@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signwise MVP — AI-reviewed e-signatures</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="logo">Signwise</div>
+  <div class="tag">AI-reviewed e-signatures · free MVP</div>
+  <div class="spacer"></div>
+  <button id="btn-demo" class="ghost">Load demo contract</button>
+  <button id="btn-reset" class="ghost">Reset</button>
+</header>
+
+<main>
+  <section class="doc-panel">
+    <div class="toolbar">
+      <label class="upload">Upload .txt or paste text
+        <input type="file" id="file-input" accept=".txt,.md">
+      </label>
+      <input id="doc-title" placeholder="Document title" value="Services Agreement">
+      <span id="doc-status" class="status">Draft</span>
+    </div>
+    <textarea id="doc-text" placeholder="Paste your contract text here, or load the demo contract."></textarea>
+    <div class="signers">
+      <h3>Signers</h3>
+      <div id="signer-list"></div>
+      <div class="add-signer">
+        <input id="signer-name" placeholder="Signer name">
+        <input id="signer-email" placeholder="Signer email">
+        <input id="signer-phone" placeholder="Phone for SMS (optional)">
+        <button id="btn-add-signer">Add signer</button>
+      </div>
+      <button id="btn-send" class="primary">Send for signature</button>
+      <p class="hint">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
+    </div>
+    <div id="signing-panel" class="signing hidden">
+      <h3 id="signing-title">Sign</h3>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        I agree to sign electronically and I intend my electronic signature to be legally binding.
+      </label>
+      <input id="signature-input" placeholder="Type your full legal name to adopt your signature">
+      <div id="signature-preview"></div>
+      <button id="btn-sign" class="primary">Adopt and sign</button>
+      <div class="change-box">
+        <h4>Disagree with a clause?</h4>
+        <textarea id="change-text" placeholder="Describe the change you want, or paste the revised clause"></textarea>
+        <button id="btn-propose-change">Propose change and notify others</button>
+        <p class="hint">Proposing a change creates a new version, voids prior signatures, and notifies every other signer by email and SMS unless they opted out.</p>
+      </div>
+    </div>
+    <div id="notifications" class="notifications hidden">
+      <h3>Notifications sent</h3>
+      <div id="notification-list"></div>
+    </div>
+    <div id="certificate" class="certificate hidden"></div>
+  </section>
+
+  <aside class="ai-panel">
+    <h3>AI review</h3>
+    <button id="btn-analyze" class="primary">Summarize and check risks</button>
+    <div id="ai-summary" class="ai-box"></div>
+    <div id="ai-risks" class="ai-box"></div>
+    <div id="ai-edits" class="ai-box"></div>
+    <p class="disclaimer">AI output is risk flagging, not legal advice. Have a lawyer review important contracts.</p>
+    <h3>Audit trail</h3>
+    <ol id="audit-log"></ol>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
