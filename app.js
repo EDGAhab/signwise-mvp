@@ -34,7 +34,12 @@ const $ = (id) => document.getElementById(id);
 
 function now() { return new Date().toISOString(); }
 
-function notify(msg) { $('send-status').textContent = msg; audit('Notice: ' + msg); }
+function notify(msg) {
+  $('send-status').textContent = msg;
+  const toast = $('toast');
+  if (toast) { toast.textContent = msg; toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 6000); }
+  audit('Notice: ' + msg);
+}
 
 function audit(event) {
   state.audit.push({ t: now(), event });
@@ -90,7 +95,7 @@ const RISK_RULES = [
     title: 'Unlimited liability',
     why: 'One party accepts unlimited damages exposure. Most contracts cap liability at fees paid.',
     fix: { find: /unlimited for any damages/i, replace: 'limited to the fees paid under this agreement in the 12 months before the claim' } },
-  { id: 'no-termination', level: 'high', test: (t) => !/terminat/i.test(t),
+  { id: 'no-termination', level: 'high', test: (t) => !/(terminat|either party ends|continues until|may end this)/i.test(t),
     title: 'No termination clause',
     why: 'The contract does not say how either party can end it, which can lock both sides in.',
     fix: { append: '\n\n7. Termination. Either party may terminate this agreement with 30 days written notice.' } },
@@ -131,7 +136,7 @@ function keyTerms(text) {
     ['Amount', find(/[\d,]+\s*(USD|dollars)/i)],
     ['Deadline', find(/within \d+ days/i)],
     ['Payment', find(/pay[^.]{0,60}/i)],
-    ['Termination', /terminat/i.test(text) ? 'Present' : 'Missing'],
+    ['Termination', /(terminat|either party ends|continues until|may end this)/i.test(text) ? 'Present' : 'Missing'],
     ['Governing law', find(/laws of [A-Z][a-z]+/)]
   ];
   return '<strong>Key terms</strong>' + rows.map(r => `<div>${r[0]}: ${r[1]}</div>`).join('');
@@ -172,9 +177,7 @@ async function analyze() {
     div.className = `risk ${r.level}`;
     const excerpt = (() => {
       if (r.fix && r.fix.find) { const m = text.match(r.fix.find); if (m) return m[0]; }
-      const kw = r.title.split(' ')[0].toLowerCase();
-      const idx = text.toLowerCase().indexOf(kw);
-      return idx >= 0 ? text.slice(Math.max(0, idx - 30), idx + 60) : 'Clause not found in text';
+      return 'Clause not found in document text';
     })();
     div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}<br><em>Source: "${escapeHtml(excerpt)}"</em>`;
     if (r.fix && state.status === 'draft') {
@@ -264,9 +267,10 @@ function detectFields() {
   if (money) found.push(`Amount: ${money[0]}`);
   const parties = text.match(/between (.+?) and (.+?)[.\n]/i);
   if (parties) found.push(`Parties: ${parties[1].trim()} / ${parties[2].trim()}`);
-  if (!found.length) found.push('No fields detected; add Signature and Date lines to the text.');
+  const count = found.length;
+  if (!count) found.push('No fields detected; add Signature and Date lines to the text.');
   $('fields-box').innerHTML = '<strong>Detected fields</strong>' + found.map(f => `<div>${escapeHtml(f)}</div>`).join('');
-  audit(`Field detection ran: ${found.length} field(s)`);
+  audit(`Field detection ran: ${count} field(s)`);
 }
 
 function saveTemplate() {
