@@ -33,6 +33,15 @@ textarea { width:100%; min-height:300px; margin-top:12px; resize:vertical; }
 .cert { border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; background:#f8fbff; word-break:break-word; }
 .library-item { border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; }
 h3 { margin:14px 0 8px; }
+.doc-preview { background:#fff; border:1px solid var(--line); border-radius:6px; padding:36px 44px; margin-top:12px; min-height:420px; box-shadow:0 2px 14px rgba(23,35,59,.08); font-family:Georgia,"Times New Roman",serif; font-size:16px; line-height:1.65; white-space:pre-wrap; word-break:break-word; }
+.doc-preview:empty::before { content:"Load a contract to see it here."; color:var(--muted); font-family:system-ui,sans-serif; font-size:14px; }
+mark.risk-mark { background:#ffe1e8; border-bottom:2px solid #e11d48; padding:0 2px; border-radius:2px; cursor:pointer; }
+mark.risk-mark.medium { background:#fff3cd; border-bottom-color:#d97706; }
+mark.risk-mark.flash { outline:3px solid #2563eb; }
+.view-toggle { display:flex; gap:8px; margin-top:10px; }
+.view-toggle button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.hidden { display:none !important; }
+.risk { cursor:pointer; }
 @media (max-width: 900px) { main { grid-template-columns:1fr; } }
 @media (max-width: 720px) {
   header { padding:12px 14px; }

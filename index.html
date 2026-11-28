@@ -9,7 +9,7 @@
 <body>
 <header>
   <div class="logo">Signwise</div>
-  <div class="tag">AI-reviewed e-signatures · free MVP</div>
+  <div class="tag" data-en="AI-reviewed e-signatures · free MVP" data-zh="AI 审阅电子签名 · 免费 MVP">AI-reviewed e-signatures · free MVP</div>
   <div class="spacer"></div>
   <button id="btn-lang-en" class="ghost">EN</button>
   <button id="btn-lang-zh" class="ghost">中文</button>
@@ -21,20 +21,25 @@
 <main>
   <section class="doc-panel">
     <div class="toolbar">
-      <label class="upload">Upload .txt or paste text
-        <input type="file" id="file-input" accept=".txt,.md">
+      <label class="upload"><span data-en="Upload .txt or paste text" data-zh="上传 .txt 或粘贴文本">Upload .txt or paste text</span>
+        <input type="file" id="file-input" accept=".txt,.md,.pdf">
       </label>
-      <input id="doc-title" placeholder="Document title" value="Services Agreement">
-      <span id="doc-status" class="status">Draft</span>
+      <input id="doc-title" placeholder="Document title" data-ph-en="Document title" data-ph-zh="文档标题" value="Services Agreement">
+      <span id="doc-status" class="status" data-en="Draft" data-zh="草稿">Draft</span>
     </div>
-    <textarea id="doc-text" placeholder="Paste your contract text here, or load the demo contract."></textarea>
+    <div class="view-toggle">
+      <button id="btn-view-doc" class="ghost" data-en="Document" data-zh="文档">Document</button>
+      <button id="btn-view-edit" class="ghost" data-en="Edit text" data-zh="编辑文本">Edit text</button>
+    </div>
+    <div id="doc-preview" class="doc-preview"></div>
+    <textarea id="doc-text" class="hidden" placeholder="Paste your contract text here, or load the demo contract." data-ph-en="Paste your contract text here, or load the demo contract." data-ph-zh="在此粘贴合同文本，或加载演示合同。"></textarea>
     <div class="signers">
       <h3 data-en="Signers" data-zh="签署人">Signers</h3>
       <div id="signer-list"></div>
       <div class="add-signer">
-        <input id="signer-name" placeholder="Signer name">
-        <input id="signer-email" placeholder="Signer email">
-        <input id="signer-phone" placeholder="Phone for SMS (optional)">
+        <input id="signer-name" placeholder="Signer name" data-ph-en="Signer name" data-ph-zh="签署人姓名">
+        <input id="signer-email" placeholder="Signer email" data-ph-en="Signer email" data-ph-zh="签署人邮箱">
+        <input id="signer-phone" placeholder="Phone for SMS (optional)" data-ph-en="Phone for SMS (optional)" data-ph-zh="短信手机号（可选）">
         <button id="btn-add-signer" data-en="Add signer" data-zh="添加签署人">Add signer</button>
       </div>
       <div class="template-row">
@@ -45,37 +50,37 @@
       <div id="fields-box" class="ai-box"></div>
       <button id="btn-send" class="primary" data-en="Send for signature" data-zh="发送签署">Send for signature</button>
       <div class="reminder-row">
-        <label>Auto-remind pending signers every
-          <select id="reminder-days"><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">7 days</option></select>
+        <label><span data-en="Auto-remind pending signers every" data-zh="自动提醒待签人，间隔">Auto-remind pending signers every</span>
+          <select id="reminder-days"><option value="1" data-en="1 day" data-zh="1 天">1 day</option><option value="3" selected data-en="3 days" data-zh="3 天">3 days</option><option value="7" data-en="7 days" data-zh="7 天">7 days</option></select>
         </label>
         <button id="btn-remind-now" class="ghost" data-en="Remind pending now" data-zh="立即提醒待签人">Remind pending now</button>
       </div>
-      <p class="hint">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
+      <p class="hint" data-en="Each signer must personally consent and adopt their signature. Nobody can sign for someone else." data-zh="每位签署人必须亲自同意并采纳自己的签名。任何人不得代他人签署。">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
     </div>
     <div id="signing-panel" class="signing hidden">
-      <h3 id="signing-title">Sign</h3>
+      <h3 id="signing-title" data-en="Sign" data-zh="签署">Sign</h3>
       <label class="consent">
         <input type="checkbox" id="consent">
-        I agree to sign electronically and I intend my electronic signature to be legally binding.
+        <span data-en="I agree to sign electronically and I intend my electronic signature to be legally binding." data-zh="我同意以电子方式签署，并确认我的电子签名具有法律约束力。">I agree to sign electronically and I intend my electronic signature to be legally binding.</span>
       </label>
-      <input id="signature-input" placeholder="Type your full legal name to adopt your signature">
+      <input id="signature-input" placeholder="Type your full legal name to adopt your signature" data-ph-en="Type your full legal name to adopt your signature" data-ph-zh="输入法定全名以采纳签名">
       <div id="signature-preview"></div>
       <button id="btn-sign" class="primary" data-en="Adopt and sign" data-zh="采纳签名并签署">Adopt and sign</button>
       <div class="change-box">
-        <h4>Disagree with a clause?</h4>
-        <textarea id="change-text" placeholder="Describe the change you want, or paste the revised clause"></textarea>
+        <h4 data-en="Disagree with a clause?" data-zh="对某条款有异议？">Disagree with a clause?</h4>
+        <textarea id="change-text" placeholder="Describe the change you want, or paste the revised clause" data-ph-en="Describe the change you want, or paste the revised clause" data-ph-zh="描述你想要的修改，或粘贴修订后的条款"></textarea>
         <button id="btn-propose-change" data-en="Propose change and notify others" data-zh="提出修改并通知对方">Propose change and notify others</button>
-        <p class="hint">Proposing a change creates a new version, voids prior signatures, and notifies every other signer by email and SMS unless they opted out.</p>
+        <p class="hint" data-en="Proposing a change creates a new version, voids prior signatures, and notifies every other signer by email and SMS unless they opted out." data-zh="提出修改会生成新版本、使已有签名失效，并通过邮件和短信通知其他签署人（已退订者除外）。">Proposing a change creates a new version, voids prior signatures, and notifies every other signer by email and SMS unless they opted out.</p>
       </div>
     </div>
     <div id="notifications" class="notifications hidden">
-      <h3>Notifications sent</h3>
+      <h3 data-en="Notifications sent" data-zh="已发送通知">Notifications sent</h3>
       <div id="notification-list"></div>
     </div>
     <div id="certificate" class="certificate hidden"></div>
     <div class="library">
       <h3 data-en="Contract library" data-zh="合同库">Contract library</h3>
-      <input id="library-search" placeholder="Search completed contracts">
+      <input id="library-search" placeholder="Search completed contracts" data-ph-en="Search completed contracts" data-ph-zh="搜索已完成合同">
       <div id="library-list"></div>
     </div>
   </section>
@@ -86,12 +91,12 @@
     <div id="ai-summary" class="ai-box"></div>
     <div id="ai-risks" class="ai-box"></div>
     <div id="ai-edits" class="ai-box"></div>
-    <p class="disclaimer">AI output is risk flagging, not legal advice. Have a lawyer review important contracts.</p>
-    <h3 data-en="Audit trail" data-zh="审计记录">Audit trail</h3>
-    <ol id="audit-log"></ol>
+    <p class="disclaimer" data-en="AI output is risk flagging, not legal advice. Have a lawyer review important contracts." data-zh="AI 输出仅为风险标记，不构成法律意见。重要合同请律师审阅。">AI output is risk flagging, not legal advice. Have a lawyer review important contracts.</p>
+
   </aside>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

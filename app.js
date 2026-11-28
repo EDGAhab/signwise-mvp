@@ -38,14 +38,12 @@ function notify(msg) {
   $('send-status').textContent = msg;
   const toast = $('toast');
   if (toast) { toast.textContent = msg; toast.style.display = 'block'; setTimeout(() => { toast.style.display = 'none'; }, 6000); }
-  audit('Notice: ' + msg);
 }
 
 function audit(event) {
+  const last = state.audit[state.audit.length - 1];
+  if (last && last.event === event) return;
   state.audit.push({ t: now(), event });
-  const li = document.createElement('li');
-  li.textContent = `${new Date().toLocaleTimeString()} — ${event}`;
-  $('audit-log').appendChild(li);
 }
 
 async function sha256(text) {
@@ -172,13 +170,19 @@ async function analyze() {
   const box = $('ai-risks');
   box.innerHTML = '<strong>Risk flags</strong>';
   if (!risks.length) box.innerHTML += '<p>No common risk patterns found. A lawyer should still review important contracts.</p>';
-  risks.forEach(r => {
+  const highlights = [];
+  risks.forEach((r, idx) => {
     const div = document.createElement('div');
     div.className = `risk ${r.level}`;
     const excerpt = (() => {
       if (r.fix && r.fix.find) { const m = text.match(r.fix.find); if (m) return m[0]; }
       return 'Clause not found in document text';
     })();
+    highlights.push({ excerpt, level: r.level, title: r.title });
+    div.addEventListener('click', () => {
+      const m = document.getElementById(`mark-${idx}`);
+      if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1600); }
+    });
     div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}<br><em>Source: "${escapeHtml(excerpt)}"</em>`;
     if (r.fix && state.status === 'draft') {
       const btn = document.createElement('button');
@@ -189,6 +193,7 @@ async function analyze() {
     }
     box.appendChild(div);
   });
+  renderDoc(highlights);
   audit(`AI review ran: ${risks.length} risk flag(s)`);
 }
 
@@ -330,6 +335,19 @@ function expiryNote() {
   return `<p>Key date extracted: deadline in ${m[1]} days (${due.toLocaleDateString()}). A reminder is scheduled 3 days before.</p>`;
 }
 
+function renderDoc(highlights = []) {
+  const text = $('doc-text').value;
+  const box = $('doc-preview');
+  if (!text.trim()) { box.innerHTML = ''; return; }
+  let html = escapeHtml(text);
+  highlights.forEach((h, i) => {
+    if (!h.excerpt || h.excerpt === 'Clause not found in document text') return;
+    const esc = escapeHtml(h.excerpt);
+    html = html.replace(esc, `<mark class="risk-mark ${h.level}" id="mark-${i}" title="${escapeHtml(h.title)}">${esc}</mark>`);
+  });
+  box.innerHTML = html;
+}
+
 function escapeHtml(s) {
   return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -424,7 +442,12 @@ function downloadRecord() {
 
 // ---------- Wiring ----------
 
-$('btn-demo').addEventListener('click', () => { $('doc-text').value = DEMO; audit('Demo contract loaded'); });
+$('btn-demo').addEventListener('click', () => { $('doc-text').value = DEMO; renderDoc(); audit('Demo contract loaded'); });
+$('doc-text').addEventListener('input', () => renderDoc());
+$('btn-view-doc').addEventListener('click', () => { $('doc-preview').classList.remove('hidden'); $('doc-text').classList.add('hidden'); $('btn-view-doc').classList.add('active'); $('btn-view-edit').classList.remove('active'); });
+$('btn-view-edit').addEventListener('click', () => { $('doc-preview').classList.add('hidden'); $('doc-text').classList.remove('hidden'); $('btn-view-edit').classList.add('active'); $('btn-view-doc').classList.remove('active'); });
+$('btn-view-doc').classList.add('active');
+renderDoc();
 $('btn-reset').addEventListener('click', () => location.reload());
 $('btn-analyze').addEventListener('click', analyze);
 $('btn-send').addEventListener('click', sendForSignature);
@@ -452,7 +475,24 @@ $('btn-add-signer').addEventListener('click', () => {
 $('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  $('doc-text').value = await file.text();
+  if (file.name.toLowerCase().endsWith('.pdf')) {
+    try {
+      const lib = window.pdfjsLib;
+      if (!lib) throw new Error('pdf library unavailable');
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise;
+      let out = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const tc = await page.getTextContent();
+        out += tc.items.map(it => it.str).join(' ') + '\n\n';
+      }
+      $('doc-text').value = out.trim();
+    } catch { notify('Could not read that PDF. Paste the text instead.'); return; }
+  } else {
+    $('doc-text').value = await file.text();
+  }
+  renderDoc();
   audit(`File loaded: ${file.name}`);
 });
 
@@ -461,8 +501,10 @@ function applyLang(lang) {
   document.querySelectorAll('[data-en]').forEach(el => {
     el.textContent = lang === 'zh' ? el.dataset.zh : el.dataset.en;
   });
+  document.querySelectorAll('[data-ph-en]').forEach(el => {
+    el.placeholder = lang === 'zh' ? el.dataset.phZh : el.dataset.phEn;
+  });
   try { localStorage.setItem('signwise-lang', lang); } catch { /* optional */ }
-  audit(`Language set to ${lang}`);
 }
 
 $('btn-lang-en').addEventListener('click', () => applyLang('en'));
@@ -478,5 +520,3 @@ $('btn-lang-zh').addEventListener('click', () => applyLang('zh'));
   const zhByTz = /Shanghai|Chongqing|Hong_Kong|Taipei|Macau|Urumqi/.test(tz);
   applyLang(nav.startsWith('zh') || zhByTz ? 'zh' : 'en');
 })();
-
-audit('Session started');
