@@ -92,26 +92,32 @@ const RISK_RULES = [
   { id: 'unlimited-liability', level: 'high', test: /unlimited/i,
     title: 'Unlimited liability',
     why: 'One party accepts unlimited damages exposure. Most contracts cap liability at fees paid.',
+    cite: 'Cal. Civ. Code § 1668 voids exemptions for fraud or willful injury, but ordinary damages caps are enforceable; uncapped exposure is a commercial risk, not a legal requirement.',
     fix: { find: /unlimited for any damages/i, replace: 'limited to the fees paid under this agreement in the 12 months before the claim' } },
   { id: 'no-termination', level: 'high', test: (t) => !/(terminat|either party ends|continues until|may end this)/i.test(t),
     title: 'No termination clause',
     why: 'The contract does not say how either party can end it, which can lock both sides in.',
+    cite: 'Cal. Civ. Code § 1660 (contracts of indefinite duration are terminable on reasonable notice in many contexts); an express clause removes the argument.',
     fix: { append: '\n\n7. Termination. Either party may terminate this agreement with 30 days written notice.' } },
   { id: 'vague-payment', level: 'medium', test: /upon delivery/i,
     title: 'Vague payment timing',
     why: '"Upon delivery" does not define acceptance or a due date, which invites payment disputes.',
+    cite: 'Cal. Civ. Code § 1657 (performance within a reasonable time when no time is specified); a fixed due date avoids a reasonableness fight.',
     fix: { find: /upon delivery/i, replace: 'within 15 days after written acceptance of delivery' } },
   { id: 'no-late-fee-cap', level: 'medium', test: /late payments may incur fees/i,
     title: 'Undefined late fees',
     why: 'Late fees are mentioned without a rate or cap, which may be unenforceable or disputed.',
+    cite: 'Cal. Civ. Code § 1671(b) (liquidated damages must be reasonable); § 3289(b) sets 10% per year as the legal interest rate when none is stipulated.',
     fix: { find: /Late payments may incur fees/i, replace: 'Late payments incur interest of 1% per month' } },
   { id: 'no-ip', level: 'medium', test: (t) => !/(intellectual property|ownership|work product|deliverables belong)/i.test(t),
     title: 'No IP ownership clause',
     why: 'The contract does not say who owns the delivered work.',
+    cite: '17 U.S.C. § 204(a) (copyright transfer must be in a signed writing); without one, ownership stays with the creator.',
     fix: { append: '\n\n8. Ownership. Upon full payment, all deliverables belong to Client.' } },
   { id: 'no-dispute', level: 'low', test: (t) => !/(arbitration|dispute|mediation|courts)/i.test(t),
     title: 'No dispute process',
     why: 'No process is defined for resolving disagreements before litigation.',
+    cite: 'Cal. Civ. Proc. Code § 1775 et seq. (mediation) and 9 U.S.C. § 2 (FAA) frame enforceable dispute clauses; silence defaults to full litigation.',
     fix: { append: '\n\n9. Disputes. The parties will attempt mediation in good faith before filing suit.' } }
 ];
 
@@ -183,7 +189,7 @@ async function analyze() {
       const m = document.getElementById(`mark-${idx}`);
       if (m) { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1600); }
     });
-    div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}<br><em>Source: "${escapeHtml(excerpt)}"</em>`;
+    div.innerHTML = `<strong>${escapeHtml(r.title)}</strong> (${r.level})<br>${escapeHtml(r.why)}<br><em>Source: "${escapeHtml(excerpt)}"</em>` + (r.cite ? `<br><span class="source">Legal basis: ${escapeHtml(r.cite)}</span>` : '');
     if (r.fix && state.status === 'draft') {
       const btn = document.createElement('button');
       btn.textContent = 'Apply suggested fix';
@@ -442,7 +448,25 @@ function downloadRecord() {
 
 // ---------- Wiring ----------
 
-$('btn-demo').addEventListener('click', () => { $('doc-text').value = DEMO; renderDoc(); audit('Demo contract loaded'); });
+$('btn-demo').addEventListener('click', async () => {
+  try {
+    const res = await fetch('demo.pdf');
+    const buf = await res.arrayBuffer();
+    const lib = window.pdfjsLib;
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await lib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      out += tc.items.map(it => it.str).join(' ') + '\n\n';
+    }
+    $('doc-text').value = out.trim();
+    $('file-name').textContent = 'demo.pdf';
+  } catch { $('doc-text').value = DEMO; }
+  renderDoc();
+  audit('Demo contract loaded');
+});
 $('doc-text').addEventListener('input', () => renderDoc());
 $('btn-view-doc').addEventListener('click', () => { $('doc-preview').classList.remove('hidden'); $('doc-text').classList.add('hidden'); $('btn-view-doc').classList.add('active'); $('btn-view-edit').classList.remove('active'); });
 $('btn-view-edit').addEventListener('click', () => { $('doc-preview').classList.add('hidden'); $('doc-text').classList.remove('hidden'); $('btn-view-edit').classList.add('active'); $('btn-view-doc').classList.remove('active'); });
