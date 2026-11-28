@@ -475,6 +475,7 @@ $('btn-add-signer').addEventListener('click', () => {
 $('file-input').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  $('file-name').textContent = file.name;
   if (file.name.toLowerCase().endsWith('.pdf')) {
     try {
       const lib = window.pdfjsLib;

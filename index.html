@@ -21,9 +21,10 @@
 <main>
   <section class="doc-panel">
     <div class="toolbar">
-      <label class="upload"><span data-en="Upload .txt or paste text" data-zh="上传 .txt 或粘贴文本">Upload .txt or paste text</span>
-        <input type="file" id="file-input" accept=".txt,.md,.pdf">
+      <label class="upload file-label"><span data-en="Upload PDF" data-zh="上传 PDF">Upload PDF</span>
+        <input type="file" id="file-input" accept=".pdf,.txt,.md">
       </label>
+      <span id="file-name" class="notice"></span>
       <input id="doc-title" placeholder="Document title" data-ph-en="Document title" data-ph-zh="文档标题" value="Services Agreement">
       <span id="doc-status" class="status" data-en="Draft" data-zh="草稿">Draft</span>
     </div>
