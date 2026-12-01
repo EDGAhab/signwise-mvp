@@ -18,6 +18,12 @@
 </header>
 
 <div id="toast" role="alert" style="display:none;margin:12px auto;max-width:1240px;padding:12px 16px;background:#fff3cd;border:1px solid #e5c07b;border-radius:12px;color:#17233b;font-weight:600"></div>
+<div class="steps">
+  <span class="step active" data-en="1 · Add document" data-zh="1 · 添加文档">1 · Add document</span>
+  <span class="step" data-en="2 · AI review" data-zh="2 · AI 审阅">2 · AI review</span>
+  <span class="step" data-en="3 · Place fields" data-zh="3 · 放置字段">3 · Place fields</span>
+  <span class="step" data-en="4 · Send" data-zh="4 · 发送签署">4 · Send</span>
+</div>
 <main>
   <section class="doc-panel">
     <div class="toolbar">
@@ -32,7 +38,28 @@
       <button id="btn-view-doc" class="ghost" data-en="Document" data-zh="文档">Document</button>
       <button id="btn-view-edit" class="ghost" data-en="Edit text" data-zh="编辑文本">Edit text</button>
     </div>
-    <div id="doc-preview" class="doc-preview"></div>
+    <div class="editor-wrap">
+      <div class="field-palette">
+        <div class="palette-title" data-en="Fields" data-zh="字段">Fields</div>
+        <button class="field-btn" data-field="signature" data-en="Signature" data-zh="签名">Signature</button>
+        <button class="field-btn" data-field="initials" data-en="Initials" data-zh="首字母">Initials</button>
+        <button class="field-btn" data-field="date" data-en="Date signed" data-zh="签署日期">Date signed</button>
+        <button class="field-btn" data-field="text" data-en="Text" data-zh="文本">Text</button>
+        <button class="field-btn" data-field="checkbox" data-en="Checkbox" data-zh="复选框">Checkbox</button>
+        <button class="field-btn" data-field="name" data-en="Name" data-zh="姓名">Name</button>
+        <button class="field-btn" data-field="email" data-en="Email" data-zh="邮箱">Email</button>
+        <button class="field-btn" data-field="company" data-en="Company" data-zh="公司">Company</button>
+        <button class="field-btn" data-field="title" data-en="Title" data-zh="职务">Title</button>
+        <button class="field-btn" data-field="number" data-en="Number" data-zh="数字">Number</button>
+        <button class="field-btn" data-field="radio" data-en="Radio" data-zh="单选">Radio</button>
+        <button class="field-btn" data-field="dropdown" data-en="Dropdown" data-zh="下拉">Dropdown</button>
+        <button class="field-btn" data-field="note" data-en="Note" data-zh="注释">Note</button>
+        <button class="field-btn" data-field="approve" data-en="Approve" data-zh="批准">Approve</button>
+        <button class="field-btn" data-field="decline" data-en="Decline" data-zh="拒绝">Decline</button>
+        <p class="hint" data-en="Pick a field, then click the document to place it. Drag to move." data-zh="先选字段，再点击文档放置，可拖动。">Pick a field, then click the document to place it. Drag to move.</p>
+      </div>
+      <div id="doc-preview" class="doc-preview"></div>
+    </div>
     <textarea id="doc-text" class="hidden" placeholder="Paste your contract text here, or load the demo contract." data-ph-en="Paste your contract text here, or load the demo contract." data-ph-zh="在此粘贴合同文本，或加载演示合同。"></textarea>
     <div class="signers">
       <h3 data-en="Signers" data-zh="签署人">Signers</h3>
@@ -41,6 +68,11 @@
         <input id="signer-name" placeholder="Signer name" data-ph-en="Signer name" data-ph-zh="签署人姓名">
         <input id="signer-email" placeholder="Signer email" data-ph-en="Signer email" data-ph-zh="签署人邮箱">
         <input id="signer-phone" placeholder="Phone for SMS (optional)" data-ph-en="Phone for SMS (optional)" data-ph-zh="短信手机号（可选）">
+        <select id="signer-role">
+          <option value="sign" data-en="Needs to sign" data-zh="需要签署">Needs to sign</option>
+          <option value="copy" data-en="Receives a copy" data-zh="仅接收副本">Receives a copy</option>
+          <option value="view" data-en="Needs to view" data-zh="仅需查看">Needs to view</option>
+        </select>
         <button id="btn-add-signer" data-en="Add signer" data-zh="添加签署人">Add signer</button>
       </div>
       <div class="template-row">
@@ -55,6 +87,9 @@
           <select id="reminder-days"><option value="1" data-en="1 day" data-zh="1 天">1 day</option><option value="3" selected data-en="3 days" data-zh="3 天">3 days</option><option value="7" data-en="7 days" data-zh="7 天">7 days</option></select>
         </label>
         <button id="btn-remind-now" class="ghost" data-en="Remind pending now" data-zh="立即提醒待签人">Remind pending now</button>
+        <label><span data-en="Expires in" data-zh="过期天数">Expires in</span>
+          <select id="expiry-days"><option value="7">7</option><option value="30" selected>30</option><option value="120">120</option></select>
+        </label>
       </div>
       <p class="hint" data-en="Each signer must personally consent and adopt their signature. Nobody can sign for someone else." data-zh="每位签署人必须亲自同意并采纳自己的签名。任何人不得代他人签署。">Each signer must personally consent and adopt their signature. Nobody can sign for someone else.</p>
     </div>

@@ -11,6 +11,13 @@ button.primary { background:var(--blue); color:#fff; border-color:var(--blue); }
 button.ghost { background:transparent; color:inherit; }
 header button.ghost { border-color:#3c557f; color:#fff; }
 main { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:18px; padding:18px; max-width:1240px; margin:0 auto; width:100%; }
+.steps { display:flex; gap:8px; flex-wrap:wrap; max-width:1240px; margin:16px auto 0; padding:0 18px; }
+.step { padding:8px 14px; border-radius:999px; background:#fff; border:1px solid var(--line); color:var(--muted); font-size:14px; font-weight:600; }
+.step.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.doc-panel, .ai-panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; min-width:0; }
+.ai-panel { align-self:start; position:sticky; top:18px; }
+.ai-box:empty { display:none; }
+#ai-summary p { margin:8px 0; line-height:1.6; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; min-width:0; }
 .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
 input, select, textarea { font:inherit; border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#fff; color:var(--ink); max-width:100%; }
@@ -42,6 +49,16 @@ mark.risk-mark.flash { outline:3px solid #2563eb; }
 .view-toggle button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
 .hidden { display:none !important; }
 .risk { cursor:pointer; }
+.editor-wrap { display:grid; grid-template-columns:170px minmax(0,1fr); gap:12px; align-items:start; }
+.field-palette { display:flex; flex-direction:column; gap:8px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; margin-top:12px; }
+.palette-title { font-weight:700; font-size:14px; }
+.field-btn { text-align:left; }
+.field-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.doc-preview { position:relative; }
+.placed-field { position:absolute; min-width:130px; padding:6px 10px; border:2px dashed #2563eb; background:rgba(37,99,235,.12); border-radius:6px; font-family:system-ui,sans-serif; font-size:13px; color:#1e40af; cursor:move; user-select:none; }
+.placed-field .del { float:right; cursor:pointer; color:#e11d48; font-weight:700; }
+.placed-field.filled { border-style:solid; background:rgba(22,163,74,.12); color:#14532d; }
+@media (max-width:720px){ .editor-wrap{grid-template-columns:1fr;} .field-palette{flex-direction:row;flex-wrap:wrap;} }
 @media (max-width: 900px) { main { grid-template-columns:1fr; } }
 @media (max-width: 720px) {
   header { padding:12px 14px; }
